@@ -27,6 +27,10 @@
         <changelog><![CDATA[First release through ReaPack. Plays your CC curves for you: play a note and it draws the arc - a rise, a sustain and a fall - across up to seven CC lanes at once, shaped like the real instrument family, so orchestral libraries can be played with both hands on the keys.]]></changelog>
         <source main="main">https://raw.githubusercontent.com/KallumS/AutoCC/df76ac44555539ee4aa2ced6bdb0f1d969ed037a/AutoCC.jsfx</source>
       </version>
+      <version name="1.4" author="kallums" time="2026-12-22T19:47:48Z">
+        <changelog><![CDATA[Themes: Options → Theme shows the window in any of Kalibre's eleven colour themes. What a click changes now fades (Fades in the same menu turns them off). No line under a chosen button: its colour says it's chosen.]]></changelog>
+        <source main="main">https://raw.githubusercontent.com/KallumS/AutoCC/355a7d23f27d9a01d6aaabb22dbad1aa3d53d62c/AutoCC.jsfx</source>
+      </version>
       <metadata>
         <description><![CDATA[{\pard AutoCC\par
 A JSFX that watches incoming MIDI notes and draws orchestral controller curves automatically, across up to seven CC lanes at once.\par
