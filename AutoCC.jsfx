@@ -237,8 +237,6 @@ function kt_turn() local(r, g, b, chroma, gr, gg, gb, want, ah, as, hr, hg, hb, 
   );
 );
 
-// What gfx_clear wants, of the colour set now.
-function kt_clear() ( gfx_clear = floor(gfx_r * 255 + 0.5) + floor(gfx_g * 255 + 0.5) * 256 + floor(gfx_b * 255 + 0.5) * 65536; );
 
 KT_WAS = 126; KT_SHOWN = 127; // images
 function kt_copy(from, to) local(x, y, a, d, m)
