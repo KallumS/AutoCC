@@ -329,6 +329,13 @@ enough to see against the dark ground.
 On a Retina screen the window draws at full resolution, and the text uses the
 system font (San Francisco on a Mac, Segoe UI on Windows).
 
+- **Options → Theme**: the window in any of Kalibre's eleven colour themes:
+  Midnight Yellow (as it always was), Violet Lime, Crimson Night, Obsidian,
+  Porcelain (the light one), Cobalt Flare, Emerald Glow, Ember Gold,
+  Frostbite, Copper Tide and Plum Gold.
+- What a click changes in the window passes from how it was to how it is,
+  instead of jumping. **Fades** in the same menu turns them off.
+
 ### Using it from the keyboard
 
 Click in the AutoCC window first, so it has the keyboard.
@@ -366,8 +373,7 @@ a lighter red, `#FF9E96`, because the house red is too dark to read as text.
 
 Every word in the window stands out from what it sits on by at least 7 to 1
 (secondary words are `#B0B6C0`), so labels stay easy to read on a dim screen.
-A chosen preset is yellow **and** carries a dark bar under its name, so it does
-not depend on seeing colour; a lane that is on has a tick as well as the yellow.
+A chosen preset is yellow; a lane that is on has a tick as well as the yellow.
 
 Buttons are light fills carrying dark ink (`#14171C`) whether they are selected
 or not, because body text on a `#A9AFBA` button would sit at about 1.6:1. Hover

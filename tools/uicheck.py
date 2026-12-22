@@ -218,7 +218,9 @@ def static_checks(text):
     check(not bad, "every grey is blue-shifted (R < G < B)", ", ".join(bad))
     for need, val in (("C_LABEL2", 0xB0B6C0), ("C_WARN_TEXT", 0xFF9E96), ("C_RING", 0xF2F4F7)):
         check(cols.get(need) == val, "%s is #%06X" % (need, val), "found %s" % (hex(cols[need]) if need in cols else "nothing"))
-    raw = [l for l in text.split("\n") if re.search(r"\bgfx_(r|g|b|a)\s*=", l) or "gfx_set(" in l]
+    # The look (themes and fades) is the family's own block, checked by tools/lookcheck.py.
+    text_own = re.sub(r"// ==== The look.*?// ==== end of the look ====", "", text, flags=re.S)
+    raw = [l for l in text_own.split("\n") if re.search(r"\bgfx_(r|g|b|a)\s*=", l) or "gfx_set(" in l]
     raw = [l for l in raw if not re.search(r"function setx|gfx_r = \(\(c|gfx_g = |gfx_b = \(c|gfx_a = (1|a);", l)]
     check(not raw, "every colour goes through setx()/setxa()", "; ".join(x.strip() for x in raw[:3]))
     check("want_all_kb" not in text, "options:want_all_kb is not set (Space stays REAPER's)")
@@ -231,6 +233,9 @@ def static_checks(text):
     # the lane boxes reach sliders 11-17 through set_en(), which @gfx calls
     m = re.search(r"function set_en\(.*?\n\);", secs["init"], re.S)
     reach = gfx + (m.group(0) if m and "set_en(" in gfx else "")
+    # and Options reaches the theme and fades through kt_took()
+    m = re.search(r"function kt_took\(.*?\n\);", secs["init"], re.S)
+    reach += m.group(0) if m and "kt_took(" in gfx else ""
     missing = [n for n in sliders if not re.search(r"\bslider%d\b" % n, reach)]
     check(not missing, "every slider has a control in @gfx", "missing: %s" % missing)
     hidden = [n for n in re.findall(r"^slider\d+:[^>]*>(.)", text, re.M) if n != "-"]
@@ -522,8 +527,8 @@ def run_window(host, jsfx, cols, shots):
     last = max(c["y"] + c["h"] for c in f.focus)
     below = [t["s"] for t in f.texts if t["y"] > last]
     check(not below, "nothing is written below the last row of controls (no footer)", ", ".join(below))
-    check(ink_bar(f, cols, 101) is True, "the chosen preset carries an ink bar as well as the yellow")
-    check(ink_bar(f, cols, 102) is False, "an unchosen preset carries no ink bar")
+    check(ink_bar(f, cols, 101) is False, "the chosen preset carries no bar: the accent says it")
+    check(ink_bar(f, cols, 102) is False, "nor does an unchosen one")
     seen, missing, wrong = [], [], []
     for _ in range(len(f.focus)):
         u.key("tab")

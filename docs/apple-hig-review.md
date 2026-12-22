@@ -20,7 +20,7 @@ counting it as met.
 | **Typography: system font and sizes** | Arial, with 11- and 12-point labels. | San Francisco on a Mac, Segoe UI on Windows, Arial otherwise, checked with `gfx_getfont`. Text 13–14 points at 100% (Apple's macOS default is 13, its minimum 10). Full resolution on a Retina screen. |
 | **Accessibility, Layout: control size and spacing** | Buttons 26 points tall, 6 apart; lane boxes a 16-point target. | Controls 28 points tall (Apple's macOS default) with 12 between them; buttons never narrower than their labels; lane boxes answer a 28-point target. Lines (curves, ticks) thicken with the interface size. |
 | **Accessibility: keyboard alone** | Mouse only. | Tab and Shift+Tab move a visible ring through every control in reading order, scrolling it into view; Return or Space presses; the arrows nudge a field or Global setting, Shift for finer steps; Esc lets go. Controls that are off are skipped. |
-| **Color, Accessibility: not colour alone** | A chosen preset was told only by yellow. | It also carries an ink bar under its name. A lane that is on has a tick; the selected lane has its stripe and is named in the editor's heading. The focus ring is near-white, never the yellow that means "on". |
+| **Color, Accessibility: not colour alone** | A chosen preset was told only by yellow. | It's still told by its yellow: the bar under its name went on 2026-12-22, by choice (0003). A lane that is on has a tick; the selected lane has its stripe and is named in the editor's heading. The focus ring is near-white, never the yellow that means "on". |
 | **Layout (macOS): nothing important at the bottom** | Two lines of help along the bottom edge. | A message bar at the top: what just happened, else what the control under the pointer or the focus does, else the bypass warning, else what to do. The footer is gone. |
 | **Accessibility: avoid time-boxed elements** | (No messages at all.) | Copy Shape to All, Clear Lane, Reset Curves and Panic say what they did, and the message stays until **Dismiss** or the next message. Nothing is on a timer. |
 | **Design principles, Writing: feedback and recovery** | Copy Shape to All and Clear Lane changed several lanes silently. | Their messages say what changed and that Undo puts it back. |
@@ -91,7 +91,7 @@ bypassed, a note sounding and a message showing): the contrast of every
 string against the pixels under it, that no text is wider than its box or
 under 13 points, that every control is 28 points tall, inside the window and
 12 points from the next, the Tab order by name, a `#F2F4F7` ring on every
-stop and never a yellow one, Return/Space/arrows/Shift/Esc, the ink bar,
+stop and never a yellow one, Return/Space/arrows/Shift/Esc,
 messages at the top that outlast 1.5 seconds and 60 frames until dismissed,
 the bypass warning in words, no text below the last row of controls, the
 Interface Size menu, the size surviving a reload, every control and word
@@ -122,7 +122,7 @@ window; the measurements are WCAG contrast ratios at 100%.
 
 | Guideline | Why |
 | --- | --- |
-| Colour never alone (ACC-02, COL-08, ACC-16, COL-09) | Chosen preset: ink bar; lane on: tick; bypassed: words; selected lane: stripe and the editor's heading; meters: their number. Yellow, grey and the red edge are told apart by lightness as well as hue. |
+| Colour never alone (ACC-02, COL-08, ACC-16, COL-09) | Chosen preset: by its yellow, by choice (0003); lane on: tick; bypassed: words; selected lane: stripe and the editor's heading; meters: their number. Yellow, grey and the red edge are told apart by lightness as well as hue. |
 | One colour, one meaning (COL-01, COL-14) | Yellow is "on" or "live" only; the focus ring is near-white; one chosen preset at a time. |
 | Esc (house rule) | Esc lets go of the keyboard focus; AutoCC never closes its own window. |
 | Menus (Dark Mode: elevated surfaces) | The only menu is REAPER's own (`gfx_showmenu`), drawn by the system. AutoCC draws no popup, tooltip or modal. |

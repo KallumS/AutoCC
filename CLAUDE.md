@@ -395,8 +395,8 @@ its `docs/SHARED.md`.
     `NAMES` in `tools/uicheck.py`, and add it to the expected Tab order there;
   - controls are **28 points tall (`ch`) and 12 apart (`gap`)**; a button's
     width is `bwid(label, min)`, never narrower than its label;
-  - **every line of text 7:1** (see *Palette*); a chosen control carries a
-    second cue besides the yellow (the ink bar in `btn`, the tick in a box);
+  - **every line of text 7:1** (see *Palette*); a chosen preset is
+    told by its yellow alone (0003), a box that's on by its tick too;
   - **messages go in the bar at the top** with `set_status()`/`sprintf(#status,
     …)` and stay until Dismiss or the next message — never on a timer. The bar
     **wraps** (`wrap_text`) and is sized for the longest built-in message, the
@@ -424,7 +424,7 @@ its `docs/SHARED.md`.
   `@gfx` logged, with the pixels under each string read before it is drawn)
   and drives it in ysfx: contrast of every string, clipping, text size,
   control size and spacing, the Tab order by name, the ring on every stop,
-  Return/Space/arrows/Esc, the ink bar, messages staying, the interface size
+  Return/Space/arrows/Esc, messages staying, the interface size
   (menu, saved across a reload, doubling exactly at 200%), Retina, scrolling
   the focus into view, and the static rules (R < G < B, colours through
   `setx`, brackets, memory regions, every slider reachable, no
@@ -449,3 +449,14 @@ item instead of generating them live:
 
 Today the equivalent workflow is REAPER's *Track → Render/apply track FX to items
 (MIDI output)*, which bakes AutoCC's live output into the item.
+
+## Themes and fades
+
+The window is drawn in one of eleven themes, chosen in Options → Theme (0003),
+and what a click changes fades. The `kt_…` functions hold both. Colours stay
+written in the house scheme and are turned as they're set, so **every new
+`gfx_set` or `gfx_r = …` goes through the function that ends with
+`kt_turn()`**. `kt_begin()` starts a frame and `kt_end()` ends it; images 126
+and 127 are theirs. New sliders go after Theme and Fades. `kt_host` set by the
+host (Kalibre) means it does both itself. The code is the same in the whole
+family: change it everywhere or nowhere.
