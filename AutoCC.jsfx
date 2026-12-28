@@ -1,6 +1,6 @@
 desc:AutoCC - automatic MIDI CC curves for orchestral libraries
 author:AutoCC
-version:1.4
+version:1.5
 tags:MIDI processing controller orchestral expression
 about:
   AutoCC generates orchestral CC curves automatically from incoming MIDI notes.
@@ -33,7 +33,7 @@ slider17:0<0,1,1{Off,On}>-Lane 7 — User 3
 slider18:0<0,2,1{Gated — Follows the Key,One-Shot — Plays Through,ADR — No Sustain}>-Envelope Mode
 slider19:800<0,10000,10>-One-Shot Hold (ms)
 slider20:0<-64,64,1>-Dynamic
-slider21:0<0,10,1{Midnight Yellow,Violet Lime,Crimson Night,Obsidian,Porcelain,Cobalt Flare,Emerald Glow,Ember Gold,Frostbite,Copper Tide,Plum Gold}>-Theme
+slider21:0<0,20,1{Midnight Yellow,Violet Lime,Crimson Night,Obsidian,Porcelain,Cobalt Flare,Emerald Glow,Ember Gold,Frostbite,Copper Tide,Plum Gold,Pebble Lemon,Graphite Tangerine,Gunmetal Blue,Slate Mint,Ink Azure,Chalk Apricot,Concrete Green,Steel Turquoise,Linen Meadow,Silver Lagoon}>-Theme
 slider22:0<0,1,1{On,Off}>-Fades
 
 @init
@@ -132,52 +132,92 @@ C_WARN_TEXT = 0xFF9E96; // a warning in words: 7.55:1 (the red itself is 3.4:1)
 // A click's change fades in over a sixth of a second (kt_begin, kt_end): what
 // was shown is laid over what is, less of it each frame. A drag is never faded.
 // kt_host is 1 in a host that does both itself (Kalibre).
-KT_THEMES = 11;
+KT_THEMES = 21;
 
 function kt_pick(n)
 (
   n == 1 ? ( // Violet Lime
-    kt_a = 0x9BFF5A; kt_1 = 0x150D19; kt_2 = 0x201427; kt_3 = 0x25172D; kt_4 = 0x2C1C36; kt_5 = 0x463153;
-    kt_6 = 0x7C658B; kt_7 = 0x9786A2; kt_8 = 0xBBB6BF; kt_9 = 0xE1DEE2; kt_10 = 0xF4F3F4;
+    kt_a = 0x9BFF5A; kt_1 = 0x140A1C; kt_2 = 0x1F102B; kt_3 = 0x241332; kt_4 = 0x2B163C; kt_5 = 0x452A5B;
+    kt_6 = 0x7B5C93; kt_7 = 0x9680A8; kt_8 = 0xBBB4C0; kt_9 = 0xE1DEE3; kt_10 = 0xF4F2F5;
   )
   : n == 2 ? ( // Crimson Night
-    kt_a = 0xFF7E6E; kt_1 = 0x1B0B0C; kt_2 = 0x291213; kt_3 = 0x301516; kt_4 = 0x39181A; kt_5 = 0x582D30;
-    kt_6 = 0x906063; kt_7 = 0xA58385; kt_8 = 0xC0B5B5; kt_9 = 0xE3DEDE; kt_10 = 0xF4F3F3;
+    kt_a = 0xFF7E6E; kt_1 = 0x1D090B; kt_2 = 0x2D0D10; kt_3 = 0x351013; kt_4 = 0x3F1317; kt_5 = 0x5F262B;
+    kt_6 = 0x98575D; kt_7 = 0xAB7D81; kt_8 = 0xC2B3B4; kt_9 = 0xE4DDDE; kt_10 = 0xF5F2F3;
   )
   : n == 3 ? ( // Obsidian
-    kt_a = 0xC9B6FF; kt_1 = 0x080809; kt_2 = 0x0D0C0E; kt_3 = 0x0F0E11; kt_4 = 0x111114; kt_5 = 0x1D1C20;
-    kt_6 = 0x75737D; kt_7 = 0x929097; kt_8 = 0xB9B9BB; kt_9 = 0xE0E0E1; kt_10 = 0xF3F3F4;
+    kt_a = 0xC9B6FF; kt_1 = 0x070609; kt_2 = 0x0B090E; kt_3 = 0x0C0B11; kt_4 = 0x0F0D14; kt_5 = 0x18161F;
+    kt_6 = 0x726C84; kt_7 = 0x908B9C; kt_8 = 0xB9B7BD; kt_9 = 0xE0DFE2; kt_10 = 0xF3F3F4;
   )
   : n == 4 ? ( // Porcelain
-    kt_a = 0x7CC6FF; kt_1 = 0xFBFBFC; kt_2 = 0xF0F1F2; kt_3 = 0xEAEBEE; kt_4 = 0xE6E7EA; kt_5 = 0xC8CBD0;
-    kt_6 = 0x7E8590; kt_7 = 0x7A7E85; kt_8 = 0x434B56; kt_9 = 0x1E1E20; kt_10 = 0x0C0C0C;
+    kt_a = 0xFF8FCB; kt_1 = 0xFBF9FD; kt_2 = 0xF1EAF8; kt_3 = 0xECE2F5; kt_4 = 0xE8DCF2; kt_5 = 0xCCB8E0;
+    kt_6 = 0x8C70A9; kt_7 = 0x806699; kt_8 = 0x503A64; kt_9 = 0x1F1A23; kt_10 = 0x0C0A0D;
   )
   : n == 5 ? ( // Cobalt Flare
-    kt_a = 0xFF8A70; kt_1 = 0x0B101B; kt_2 = 0x11182A; kt_3 = 0x141C31; kt_4 = 0x18213A; kt_5 = 0x2C3859;
-    kt_6 = 0x5F6D91; kt_7 = 0x828CA6; kt_8 = 0xB4B8C0; kt_9 = 0xDEDFE3; kt_10 = 0xF3F3F4;
+    kt_a = 0xFF8A70; kt_1 = 0x080F24; kt_2 = 0x0D1737; kt_3 = 0x0F1B40; kt_4 = 0x12204C; kt_5 = 0x263972;
+    kt_6 = 0x4764BD; kt_7 = 0x7987AE; kt_8 = 0xB2B6C3; kt_9 = 0xDDDFE4; kt_10 = 0xF2F3F5;
   )
   : n == 6 ? ( // Emerald Glow
-    kt_a = 0x6CFF8E; kt_1 = 0x0D1910; kt_2 = 0x142719; kt_3 = 0x172D1E; kt_4 = 0x1C3623; kt_5 = 0x31533B;
-    kt_6 = 0x658B6F; kt_7 = 0x86A28E; kt_8 = 0xBDC3BE; kt_9 = 0xDEE2E0; kt_10 = 0xF3F4F3;
+    kt_a = 0x6CFF8E; kt_1 = 0x0A1C0E; kt_2 = 0x102B16; kt_3 = 0x13321A; kt_4 = 0x163C1E; kt_5 = 0x2A5B35;
+    kt_6 = 0x5C9368; kt_7 = 0x80A889; kt_8 = 0xC1C8C2; kt_9 = 0xDEE3DF; kt_10 = 0xF2F5F3;
   )
   : n == 7 ? ( // Ember Gold
-    kt_a = 0xFFCB45; kt_1 = 0x1A0F0D; kt_2 = 0x271713; kt_3 = 0x2E1B17; kt_4 = 0x37201B; kt_5 = 0x543730;
-    kt_6 = 0x8C6B63; kt_7 = 0xA28B85; kt_8 = 0xBFB7B5; kt_9 = 0xE2DFDE; kt_10 = 0xF4F3F3;
+    kt_a = 0xFFCB45; kt_1 = 0x1E1109; kt_2 = 0x2D1A0D; kt_3 = 0x351E0F; kt_4 = 0x3F2412; kt_5 = 0x5F3C25;
+    kt_6 = 0x997157; kt_7 = 0xAB8F7C; kt_8 = 0xC2B8B3; kt_9 = 0xE4E0DD; kt_10 = 0xF5F3F2;
   )
   : n == 8 ? ( // Frostbite
-    kt_a = 0x8FF3FF; kt_1 = 0x0D161A; kt_2 = 0x132127; kt_3 = 0x17272E; kt_4 = 0x1B2E37; kt_5 = 0x304A54;
-    kt_6 = 0x63808C; kt_7 = 0x859AA2; kt_8 = 0xB5BCBF; kt_9 = 0xDEE1E2; kt_10 = 0xF3F4F4;
+    kt_a = 0x8FF3FF; kt_1 = 0x06181B; kt_2 = 0x082429; kt_3 = 0x0A2B31; kt_4 = 0x0C333A; kt_5 = 0x1B4D56;
+    kt_6 = 0x50949F; kt_7 = 0x78A8B0; kt_8 = 0xB1C1C3; kt_9 = 0xDCE3E4; kt_10 = 0xF2F5F5;
   )
   : n == 9 ? ( // Copper Tide
-    kt_a = 0xFFA04D; kt_1 = 0x0C1A18; kt_2 = 0x122824; kt_3 = 0x15302B; kt_4 = 0x193833; kt_5 = 0x2E564F;
-    kt_6 = 0x618F86; kt_7 = 0x84A49E; kt_8 = 0xBEC5C4; kt_9 = 0xDEE3E2; kt_10 = 0xF3F4F4;
+    kt_a = 0xFFA04D; kt_1 = 0x081E18; kt_2 = 0x0D2E25; kt_3 = 0x0F362B; kt_4 = 0x124033; kt_5 = 0x256050;
+    kt_6 = 0x569987; kt_7 = 0x7CAC9F; kt_8 = 0xC5CECC; kt_9 = 0xDDE4E2; kt_10 = 0xF2F5F4;
   )
   : n == 10 ? ( // Plum Gold
-    kt_a = 0xFFD166; kt_1 = 0x180F16; kt_2 = 0x241622; kt_3 = 0x2B1A28; kt_4 = 0x331F2F; kt_5 = 0x4F364B;
-    kt_6 = 0x866982; kt_7 = 0x9E8A9B; kt_8 = 0xBDB7BC; kt_9 = 0xE2DFE1; kt_10 = 0xF4F3F4;
+    kt_a = 0xFFD166; kt_1 = 0x200C19; kt_2 = 0x311227; kt_3 = 0x3A152D; kt_4 = 0x451936; kt_5 = 0x683055;
+    kt_6 = 0x935C81; kt_7 = 0xA8809A; kt_8 = 0xC0B4BC; kt_9 = 0xE3DEE1; kt_10 = 0xF5F2F4;
+  )
+  : n == 11 ? ( // Pebble Lemon
+    kt_a = 0xFFE100; kt_1 = 0xD4CDB6; kt_2 = 0xD0C8AF; kt_3 = 0xCCC3A7; kt_4 = 0xC7BEA0; kt_5 = 0xA39462;
+    kt_6 = 0x685E3D; kt_7 = 0x685E3D; kt_8 = 0x2E2A1E; kt_9 = 0x0D0C0A; kt_10 = 0x050403;
+  )
+  : n == 12 ? ( // Graphite Tangerine
+    kt_a = 0xFF7A00; kt_1 = 0x1E1C1A; kt_2 = 0x242220; kt_3 = 0x292624; kt_4 = 0x332F2C; kt_5 = 0x4F4944;
+    kt_6 = 0x9D958E; kt_7 = 0x9D958E; kt_8 = 0xC9C5C2; kt_9 = 0xE9E8E7; kt_10 = 0xF5F5F5;
+  )
+  : n == 13 ? ( // Gunmetal Blue
+    kt_a = 0x78A0FF; kt_1 = 0x292C47; kt_2 = 0x2F3353; kt_3 = 0x35395C; kt_4 = 0x3D426B; kt_5 = 0x5C63A0;
+    kt_6 = 0x959AC2; kt_7 = 0x959AC2; kt_8 = 0xDEDEE3; kt_9 = 0xF8F8F8; kt_10 = 0xFCFCFC;
+  )
+  : n == 14 ? ( // Slate Mint
+    kt_a = 0xB4F5A8; kt_1 = 0x273831; kt_2 = 0x2A3D36; kt_3 = 0x2F443D; kt_4 = 0x344B43; kt_5 = 0x507467;
+    kt_6 = 0x7EA597; kt_7 = 0x7EA597; kt_8 = 0xDEE2E0; kt_9 = 0xFDFDFD; kt_10 = 0xFEFEFE;
+  )
+  : n == 15 ? ( // Ink Azure
+    kt_a = 0x3DB8FF; kt_1 = 0x070F1B; kt_2 = 0x091323; kt_3 = 0x0A1526; kt_4 = 0x0B192D; kt_5 = 0x163159;
+    kt_6 = 0x5B8CD6; kt_7 = 0x5B8CD6; kt_8 = 0xA6BDE0; kt_9 = 0xDBE2EC; kt_10 = 0xF1F4F8;
+  )
+  : n == 16 ? ( // Chalk Apricot
+    kt_a = 0xFF9F5C; kt_1 = 0xFBF3EE; kt_2 = 0xF8E9E1; kt_3 = 0xF6E2D7; kt_4 = 0xF3DBCD; kt_5 = 0xE6B294;
+    kt_6 = 0xC1632D; kt_7 = 0xC5581A; kt_8 = 0x5D361F; kt_9 = 0x231913; kt_10 = 0x0D0907;
+  )
+  : n == 17 ? ( // Concrete Green
+    kt_a = 0x74F000; kt_1 = 0xBACEB7; kt_2 = 0xB3C9B0; kt_3 = 0xADC5AA; kt_4 = 0xA8C1A4; kt_5 = 0x6E9868;
+    kt_6 = 0x435D3F; kt_7 = 0x435D3F; kt_8 = 0x1D261C; kt_9 = 0x090B09; kt_10 = 0x030403;
+  )
+  : n == 18 ? ( // Steel Turquoise
+    kt_a = 0x3FDCC8; kt_1 = 0x193043; kt_2 = 0x1C374C; kt_3 = 0x203E56; kt_4 = 0x22425C; kt_5 = 0x35668F;
+    kt_6 = 0x71A2CA; kt_7 = 0x71A2CA; kt_8 = 0xD1D8DD; kt_9 = 0xEDEEEF; kt_10 = 0xF5F7F9;
+  )
+  : n == 19 ? ( // Linen Meadow
+    kt_a = 0x78DC4A; kt_1 = 0xFAF9F2; kt_2 = 0xF5F3E9; kt_3 = 0xF1EEE1; kt_4 = 0xECE9D8; kt_5 = 0xB9B59F;
+    kt_6 = 0x5F7FB0; kt_7 = 0x5F7FB0; kt_8 = 0x2C3C62; kt_9 = 0x14161C; kt_10 = 0x07080A;
+  )
+  : n == 20 ? ( // Silver Lagoon
+    kt_a = 0x58A8F8; kt_1 = 0xF5F8FC; kt_2 = 0xE1EBF5; kt_3 = 0xD5E3F1; kt_4 = 0xC4D8EB; kt_5 = 0x84ADD6;
+    kt_6 = 0x3B76B1; kt_7 = 0x3B76B1; kt_8 = 0x22384F; kt_9 = 0x10151A; kt_10 = 0x06080A;
   );
-  kt_0 = n == 4 ? 0xFFFFFF : 0; kt_11 = n == 4 ? 0 : 0xFFFFFF;   // Porcelain is the light one
-  kt_light = n == 4;
+  kt_light = n == 4 || n == 11 || n == 16 || n == 17 || n == 19 || n == 20;
+  kt_0 = kt_light ? 0xFFFFFF : 0; kt_11 = kt_light ? 0 : 0xFFFFFF;
   kt_n = n;
 );
 
@@ -219,7 +259,8 @@ function kt_turn() local(r, g, b, chroma, gr, gg, gb, want, ah, as, hr, hg, hb, 
       d < 0.48 && as >= 0.3 ? ( // the family's yellows and oranges: the accent
         kt_hue(((kt_a >> 16) & 255) / 255, ((kt_a >> 8) & 255) / 255, (kt_a & 255) / 255);
         ah = kt_h; as *= kt_s;
-        want = kt_light ? max(want, 0.13) : min(want, kt_lumc(kt_a));
+        // light words go on it: over a greyer theme's, darker still
+        want = kt_light ? max(want, min(0.13, (kt_lumc(kt_1) + 0.05) / 4.7 - 0.05)) : min(want, kt_lumc(kt_a));
       );
       hr = min(1, max(0, abs(ah - 3) - 1)) - 0.5;
       hg = min(1, max(0, 2 - abs(ah - 2))) - 0.5;
@@ -295,7 +336,17 @@ function kt_name(n)
   : n == 7 ? "Ember Gold"
   : n == 8 ? "Frostbite"
   : n == 9 ? "Copper Tide"
-  : "Plum Gold";
+  : n == 10 ? "Plum Gold"
+  : n == 11 ? "Pebble Lemon"
+  : n == 12 ? "Graphite Tangerine"
+  : n == 13 ? "Gunmetal Blue"
+  : n == 14 ? "Slate Mint"
+  : n == 15 ? "Ink Azure"
+  : n == 16 ? "Chalk Apricot"
+  : n == 17 ? "Concrete Green"
+  : n == 18 ? "Steel Turquoise"
+  : n == 19 ? "Linen Meadow"
+  : "Silver Lagoon";
 );
 function kt_items(m) local(i)
 (

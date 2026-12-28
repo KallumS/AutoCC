@@ -40,3 +40,11 @@ window has it in REAPER too, and for the line under a chosen button to go.
   checked in the family's own hosts and in Kalibre, not yet in REAPER itself.
 - REAPER can't tell a script about the Mac's Reduce Motion, so the choice is
   in the window.
+
+## Since: twenty-one themes (2026-12-28)
+
+Ten more, as Kalibre has them, after the eleven, which keep their places and
+are further apart in colour now: Pebble Lemon, Graphite Tangerine, Gunmetal
+Blue, Slate Mint, Ink Azure, Chalk Apricot, Concrete Green, Steel Turquoise,
+Linen Meadow and Silver Lagoon. Six are light now, two of those on a middle
+grey, so what is chosen is a little darker there: light words go on it.
