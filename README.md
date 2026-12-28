@@ -329,13 +329,13 @@ enough to see against the dark ground.
 On a Retina screen the window draws at full resolution, and the text uses the
 system font (San Francisco on a Mac, Segoe UI on Windows).
 
-- **Options → Theme**: the window in any of Kalibre's twenty-one colour
-  themes: Midnight Yellow (as it always was), Violet Lime, Crimson Night,
-  Obsidian, Porcelain, Cobalt Flare, Emerald Glow, Ember Gold, Frostbite,
-  Copper Tide, Plum Gold, Pebble Lemon, Graphite Tangerine, Gunmetal Blue,
-  Slate Mint, Ink Azure, Chalk Apricot, Concrete Green, Steel Turquoise, Linen
-  Meadow and Silver Lagoon. Porcelain, Pebble Lemon, Chalk Apricot, Concrete
-  Green, Linen Meadow and Silver Lagoon are the light ones.
+- **Options → Theme**: the window in any of Kalibre's twenty colour themes:
+  Midnight Yellow (as it always was), Violet Lime, Crimson Night, Obsidian,
+  Silver Lagoon, Cobalt Flare, Emerald Glow, Ember Gold, Frostbite, Copper
+  Tide, Plum Gold, Pebble Lemon, Graphite Tangerine, Gunmetal Blue, Slate
+  Mint, Ink Azure, Chalk Apricot, Concrete Green, Steel Turquoise and Linen
+  Meadow. Silver Lagoon, Pebble Lemon, Chalk Apricot, Concrete Green and Linen
+  Meadow are the light ones.
 - What a click changes in the window passes from how it was to how it is,
   instead of jumping. **Fades** in the same menu turns them off.
 

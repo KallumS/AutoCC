@@ -1,6 +1,6 @@
 desc:AutoCC - automatic MIDI CC curves for orchestral libraries
 author:AutoCC
-version:1.5
+version:1.6
 tags:MIDI processing controller orchestral expression
 about:
   AutoCC generates orchestral CC curves automatically from incoming MIDI notes.
@@ -33,7 +33,7 @@ slider17:0<0,1,1{Off,On}>-Lane 7 — User 3
 slider18:0<0,2,1{Gated — Follows the Key,One-Shot — Plays Through,ADR — No Sustain}>-Envelope Mode
 slider19:800<0,10000,10>-One-Shot Hold (ms)
 slider20:0<-64,64,1>-Dynamic
-slider21:0<0,20,1{Midnight Yellow,Violet Lime,Crimson Night,Obsidian,Porcelain,Cobalt Flare,Emerald Glow,Ember Gold,Frostbite,Copper Tide,Plum Gold,Pebble Lemon,Graphite Tangerine,Gunmetal Blue,Slate Mint,Ink Azure,Chalk Apricot,Concrete Green,Steel Turquoise,Linen Meadow,Silver Lagoon}>-Theme
+slider21:0<0,19,1{Midnight Yellow,Violet Lime,Crimson Night,Obsidian,Silver Lagoon,Cobalt Flare,Emerald Glow,Ember Gold,Frostbite,Copper Tide,Plum Gold,Pebble Lemon,Graphite Tangerine,Gunmetal Blue,Slate Mint,Ink Azure,Chalk Apricot,Concrete Green,Steel Turquoise,Linen Meadow}>-Theme
 slider22:0<0,1,1{On,Off}>-Fades
 
 @init
@@ -132,7 +132,7 @@ C_WARN_TEXT = 0xFF9E96; // a warning in words: 7.55:1 (the red itself is 3.4:1)
 // A click's change fades in over a sixth of a second (kt_begin, kt_end): what
 // was shown is laid over what is, less of it each frame. A drag is never faded.
 // kt_host is 1 in a host that does both itself (Kalibre).
-KT_THEMES = 21;
+KT_THEMES = 20;
 
 function kt_pick(n)
 (
@@ -148,9 +148,9 @@ function kt_pick(n)
     kt_a = 0xC9B6FF; kt_1 = 0x070609; kt_2 = 0x0B090E; kt_3 = 0x0C0B11; kt_4 = 0x0F0D14; kt_5 = 0x18161F;
     kt_6 = 0x726C84; kt_7 = 0x908B9C; kt_8 = 0xB9B7BD; kt_9 = 0xE0DFE2; kt_10 = 0xF3F3F4;
   )
-  : n == 4 ? ( // Porcelain
-    kt_a = 0xFF8FCB; kt_1 = 0xFBF9FD; kt_2 = 0xF1EAF8; kt_3 = 0xECE2F5; kt_4 = 0xE8DCF2; kt_5 = 0xCCB8E0;
-    kt_6 = 0x8C70A9; kt_7 = 0x806699; kt_8 = 0x503A64; kt_9 = 0x1F1A23; kt_10 = 0x0C0A0D;
+  : n == 4 ? ( // Silver Lagoon
+    kt_a = 0x58A8F8; kt_1 = 0xF5F8FC; kt_2 = 0xE1EBF5; kt_3 = 0xD5E3F1; kt_4 = 0xC4D8EB; kt_5 = 0x84ADD6;
+    kt_6 = 0x3B76B1; kt_7 = 0x3B76B1; kt_8 = 0x22384F; kt_9 = 0x10151A; kt_10 = 0x06080A;
   )
   : n == 5 ? ( // Cobalt Flare
     kt_a = 0xFF8A70; kt_1 = 0x080F24; kt_2 = 0x0D1737; kt_3 = 0x0F1B40; kt_4 = 0x12204C; kt_5 = 0x263972;
@@ -211,12 +211,8 @@ function kt_pick(n)
   : n == 19 ? ( // Linen Meadow
     kt_a = 0x78DC4A; kt_1 = 0xFAF9F2; kt_2 = 0xF5F3E9; kt_3 = 0xF1EEE1; kt_4 = 0xECE9D8; kt_5 = 0xB9B59F;
     kt_6 = 0x5F7FB0; kt_7 = 0x5F7FB0; kt_8 = 0x2C3C62; kt_9 = 0x14161C; kt_10 = 0x07080A;
-  )
-  : n == 20 ? ( // Silver Lagoon
-    kt_a = 0x58A8F8; kt_1 = 0xF5F8FC; kt_2 = 0xE1EBF5; kt_3 = 0xD5E3F1; kt_4 = 0xC4D8EB; kt_5 = 0x84ADD6;
-    kt_6 = 0x3B76B1; kt_7 = 0x3B76B1; kt_8 = 0x22384F; kt_9 = 0x10151A; kt_10 = 0x06080A;
   );
-  kt_light = n == 4 || n == 11 || n == 16 || n == 17 || n == 19 || n == 20;
+  kt_light = n == 4 || n == 11 || n == 16 || n == 17 || n == 19;
   kt_0 = kt_light ? 0xFFFFFF : 0; kt_11 = kt_light ? 0 : 0xFFFFFF;
   kt_n = n;
 );
@@ -292,6 +288,7 @@ function kt_copy(from, to) local(x, y, a, d, m)
 // First in @gfx: the theme, and a press or a release heard.
 function kt_begin() local(down)
 (
+  slider21 > KT_THEMES - 0.5 ? slider21 = 4;   // Silver Lagoon, which was the last before 28 December 2026
   kt_pick(kt_host ? 0 : min(KT_THEMES - 1, max(0, floor(slider21 + 0.5))));
   down = mouse_cap & 3;
   down != kt_down ? (
@@ -330,7 +327,7 @@ function kt_name(n)
   : n == 1 ? "Violet Lime"
   : n == 2 ? "Crimson Night"
   : n == 3 ? "Obsidian"
-  : n == 4 ? "Porcelain"
+  : n == 4 ? "Silver Lagoon"
   : n == 5 ? "Cobalt Flare"
   : n == 6 ? "Emerald Glow"
   : n == 7 ? "Ember Gold"
@@ -345,8 +342,7 @@ function kt_name(n)
   : n == 16 ? "Chalk Apricot"
   : n == 17 ? "Concrete Green"
   : n == 18 ? "Steel Turquoise"
-  : n == 19 ? "Linen Meadow"
-  : "Silver Lagoon";
+  : "Linen Meadow";
 );
 function kt_items(m) local(i)
 (

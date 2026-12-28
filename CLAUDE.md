@@ -452,7 +452,7 @@ Today the equivalent workflow is REAPER's *Track → Render/apply track FX to it
 
 ## Themes and fades
 
-The window is drawn in one of twenty-one themes, chosen in Options → Theme (0003),
+The window is drawn in one of twenty themes, chosen in Options → Theme (0003),
 and what a click changes fades. The `kt_…` functions hold both. Colours stay
 written in the house scheme and are turned as they're set, so **every new
 `gfx_set` or `gfx_r = …` goes through the function that ends with

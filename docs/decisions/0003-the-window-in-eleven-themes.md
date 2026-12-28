@@ -48,3 +48,9 @@ are further apart in colour now: Pebble Lemon, Graphite Tangerine, Gunmetal
 Blue, Slate Mint, Ink Azure, Chalk Apricot, Concrete Green, Steel Turquoise,
 Linen Meadow and Silver Lagoon. Six are light now, two of those on a middle
 grey, so what is chosen is a little darker there: light words go on it.
+
+## Since: twenty themes (2026-12-28)
+
+Porcelain is gone. Silver Lagoon, the last, took its place in the list, so
+every other theme kept its own; a Silver Lagoon chosen when it was the last is
+still Silver Lagoon.
