@@ -35,6 +35,10 @@
         <changelog><![CDATA[Twenty-one themes to choose from: ten new, and the earlier ones further apart, each with its own colour of button. Every word still reads clearly in all of them.]]></changelog>
         <source main="main">https://raw.githubusercontent.com/KallumS/AutoCC/5e62ce63d6d4d50e32c7e86dfac125d4687fb8d2/AutoCC.jsfx</source>
       </version>
+      <version name="1.6" author="kallums" time="2026-12-28T19:32:25Z">
+        <changelog><![CDATA[Twenty themes to choose from now: Porcelain is gone. Whichever other theme you use stays as it is.]]></changelog>
+        <source main="main">https://raw.githubusercontent.com/KallumS/AutoCC/298858870f936ba0ea7bb6fa74fbb1ae055fae6a/AutoCC.jsfx</source>
+      </version>
       <metadata>
         <description><![CDATA[{\pard AutoCC\par
 A JSFX that watches incoming MIDI notes and draws orchestral controller curves automatically, across up to seven CC lanes at once.\par
