@@ -31,6 +31,10 @@
         <changelog><![CDATA[Themes: Options → Theme shows the window in any of Kalibre's eleven colour themes. What a click changes now fades (Fades in the same menu turns them off). No line under a chosen button: its colour says it's chosen.]]></changelog>
         <source main="main">https://raw.githubusercontent.com/KallumS/AutoCC/355a7d23f27d9a01d6aaabb22dbad1aa3d53d62c/AutoCC.jsfx</source>
       </version>
+      <version name="1.5" author="kallums" time="2026-12-28T16:34:26Z">
+        <changelog><![CDATA[Twenty-one themes to choose from: ten new, and the earlier ones further apart, each with its own colour of button. Every word still reads clearly in all of them.]]></changelog>
+        <source main="main">https://raw.githubusercontent.com/KallumS/AutoCC/5e62ce63d6d4d50e32c7e86dfac125d4687fb8d2/AutoCC.jsfx</source>
+      </version>
       <metadata>
         <description><![CDATA[{\pard AutoCC\par
 A JSFX that watches incoming MIDI notes and draws orchestral controller curves automatically, across up to seven CC lanes at once.\par
