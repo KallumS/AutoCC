@@ -6,7 +6,11 @@
 //   slider N V            set slider N (1-based)
 //   setvar NAME V         set a plug-in variable
 //   note N VEL | noteoff N   queue MIDI for the next audio block
+//   midi ST D1 D2 [OFF]   queue any 3-byte message (ST in hex), OFF samples into the block
 //   block N               run N audio blocks of 256 samples
+//   ms N                  run audio blocks for N milliseconds
+//   blocksize N RATE      start again at another block size and sample rate
+//   out                   print the MIDI sent since the last out: MIDI SAMPLE ST D1 D2
 //   mouse X Y BUTTONS MODS WHEEL   (buttons: 1 left, 2 right; mods: 1 shift, 2 ctrl)
 //   key CODE MODS         queue a key; CODE: a number, or tab/ret/space/esc/left/up/right/down
 //   menu N                the next popup menu returns item N (0 = none)
@@ -43,14 +47,25 @@ int main(int argc, char **argv) {
   if (!ysfx_load_file(fx, argv[1], 0)) { fprintf(stderr, "load failed\n"); return 2; }
   if (!ysfx_compile(fx, 0)) { fprintf(stderr, "compile failed\n"); return 3; }
   ysfx_set_sample_rate(fx, 48000); ysfx_set_block_size(fx, 256); ysfx_init(fx);
-  float z[256] = {0}, o1[256], o2[256];
+  std::vector<float> z(8192), o1(8192), o2(8192);
   std::vector<std::vector<uint8_t>> pending;
+  std::vector<uint32_t> pending_at;       // offsets of the queued messages; missing means 0
+  uint32_t bs = 256; double rate = 48000; long long played = 0;
+  struct Sent { long long at; int st, d1, d2; };
+  std::vector<Sent> sent;                 // what the plug-in sent, for "out"
   auto block = [&]() {
-    for (auto &m : pending) { ysfx_midi_event_t me; me.bus = 0; me.offset = 0; me.size = (uint32_t)m.size(); me.data = m.data(); ysfx_send_midi(fx, &me); }
-    pending.clear();
-    const float *ins[2] = {z, z}; float *outs[2] = {o1, o2};
-    ysfx_process_float(fx, ins, outs, 2, 2, 256);
-    ysfx_midi_event_t mo; while (ysfx_receive_midi(fx, &mo)) {}
+    for (size_t i = 0; i < pending.size(); i++) {
+      auto &m = pending[i];
+      ysfx_midi_event_t me; me.bus = 0; me.offset = i < pending_at.size() ? pending_at[i] : 0;
+      me.size = (uint32_t)m.size(); me.data = m.data(); ysfx_send_midi(fx, &me);
+    }
+    pending.clear(); pending_at.clear();
+    const float *ins[2] = {z.data(), z.data()}; float *outs[2] = {o1.data(), o2.data()};
+    ysfx_process_float(fx, ins, outs, 2, 2, bs);
+    ysfx_midi_event_t mo;
+    while (ysfx_receive_midi(fx, &mo))
+      if (mo.size >= 3 && sent.size() < 1000000) sent.push_back({played + mo.offset, mo.data[0], mo.data[1], mo.data[2]});
+    played += bs;
   };
   int w = 820, h = 730; double scale = 1;
   std::vector<uint8_t> px;
@@ -74,6 +89,17 @@ int main(int argc, char **argv) {
     else if (cmd == "setvar") { std::string n; double v; is >> n >> v; ysfx_real *p = ysfx_find_var(fx, n.c_str()); if (p) *p = v; else fprintf(stderr, "no var %s\n", n.c_str()); }
     else if (cmd == "note") { int n, v; is >> n >> v; pending.push_back({0x90, (uint8_t)n, (uint8_t)v}); }
     else if (cmd == "noteoff") { int n; is >> n; pending.push_back({0x80, (uint8_t)n, 0}); }
+    else if (cmd == "midi") {
+      unsigned st; int a, b; uint32_t off = 0; is >> std::hex >> st >> std::dec >> a >> b >> off;
+      pending_at.resize(pending.size(), 0); pending_at.push_back(off);
+      pending.push_back({(uint8_t)st, (uint8_t)a, (uint8_t)b});
+    }
+    else if (cmd == "ms") { double t; is >> t; for (long long n = (long long)(t * rate / 1000 / bs + 0.5); n > 0; n--) block(); }
+    else if (cmd == "blocksize") {
+      is >> bs >> rate; if (bs < 1 || bs > 8192) { fprintf(stderr, "bad block size\n"); return 5; }
+      ysfx_set_sample_rate(fx, rate); ysfx_set_block_size(fx, bs); ysfx_init(fx);
+    }
+    else if (cmd == "out") { for (auto &m : sent) printf("MIDI %lld %02x %d %d\n", m.at, m.st, m.d1, m.d2); sent.clear(); printf("ENDOUT\n"); }
     else if (cmd == "block") { int n; is >> n; for (int i = 0; i < n; i++) block(); }
     else if (cmd == "mouse") { is >> mx >> my >> mb >> mods >> wheel; }
     else if (cmd == "key") {

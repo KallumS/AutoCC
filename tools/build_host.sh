@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Builds tools/build/uihost: AutoCC's window run headlessly through ysfx, the
+# Builds tools/build/uihost: AutoCC's window and MIDI engine run headlessly through ysfx, the
 # same EEL2 compiler and LICE drawing REAPER uses. Needs git, cmake, g++,
-# freetype and fontconfig. About two minutes the first time.
+# freetype and fontconfig (on macOS, only git, cmake and Xcode's tools). About two minutes the first time.
 #
 #   tools/build_host.sh
 set -euo pipefail
@@ -17,6 +17,8 @@ fi
 cmake -S "$B/ysfx" -B "$B/ysfx/build" -DCMAKE_BUILD_TYPE=Release -DYSFX_PLUGIN=OFF -DYSFX_GFX=ON > "$B/cmake.log" 2>&1
 cmake --build "$B/ysfx/build" -j"$(nproc 2>/dev/null || echo 2)" > "$B/build.log" 2>&1
 LIBS=$(find "$B/ysfx/build" -name "*.a" ! -name libysfx.a)
-g++ -O2 -std=c++17 -I"$B/ysfx/include" "$HERE/uihost.cpp" "$B/ysfx/build/libysfx.a" $LIBS \
-  $(pkg-config --libs freetype2 fontconfig 2>/dev/null || echo -lfreetype -lfontconfig) -lpthread -ldl -o "$B/uihost"
+# macOS draws text with its own frameworks; everywhere else it is freetype.
+if [ "$(uname)" = Darwin ]; then SYS="-framework Cocoa -framework Carbon -framework Metal"
+else SYS="$(pkg-config --libs freetype2 fontconfig 2>/dev/null || echo -lfreetype -lfontconfig) -lpthread -ldl"; fi
+g++ -O2 -std=c++17 -I"$B/ysfx/include" "$HERE/uihost.cpp" "$B/ysfx/build/libysfx.a" $LIBS $SYS -o "$B/uihost"
 echo "built: $B/uihost"

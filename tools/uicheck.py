@@ -250,11 +250,11 @@ def static_checks(text):
     nslots, cn = const("NSLOTS"), const("CN")
     regions = [
         ("lane params", 0, const("PARAM_LEN")),
-        ("runtime", const("r_stage"), const("r_preven") + 16 - const("r_stage")),
+        ("runtime", const("r_stage"), const("l_rest") + 16 - const("r_stage")),
         ("attack curves", const("ca_base"), nslots * cn),
         ("release curves", const("cr_base"), nslots * cn),
-        ("note flags", const("notes_base"), 128),
-        ("MIDI queue", const("ev_base"), const("EV_MAX") * 4),
+        ("note flags", const("notes_base"), const("NOTES_LEN")),
+        ("values sent", const("sent_base"), const("SENT_LEN")),
         ("focus list", const("focus_base"), (const("FOCUS_MAX") or 0) * (const("FOCUS_W") or 0)),
         ("undo staging", const("stage_base"), const("SNAP_W")),
         ("undo stack", const("u_base"), const("U_MAX") * const("SNAP_W")),
