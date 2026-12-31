@@ -39,6 +39,10 @@
         <changelog><![CDATA[Twenty themes to choose from now: Porcelain is gone. Whichever other theme you use stays as it is.]]></changelog>
         <source main="main">https://raw.githubusercontent.com/KallumS/AutoCC/298858870f936ba0ea7bb6fa74fbb1ae055fae6a/AutoCC.jsfx</source>
       </version>
+      <version name="1.7" author="kallums" time="2026-12-31T00:15:52Z">
+        <changelog><![CDATA[Fixes to how notes, the pedal and channels are followed. Curves no longer stick when you change Mode, MIDI In or Pedal during a note. Every channel gets its starting values before its first note, and the same pitch on two channels counts as two notes. Lifting the sustain pedal no longer stops the next note from swelling. Clearing a lane, or changing its CC number or CC Out, returns the old controller to its floor. Playing on one channel sounds as it did.]]></changelog>
+        <source main="main">https://raw.githubusercontent.com/KallumS/AutoCC/99f7771419c0ba4f63cdbdf15ed97919c1a60b18/AutoCC.jsfx</source>
+      </version>
       <metadata>
         <description><![CDATA[{\pard AutoCC\par
 A JSFX that watches incoming MIDI notes and draws orchestral controller curves automatically, across up to seven CC lanes at once.\par

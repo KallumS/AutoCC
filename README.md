@@ -17,8 +17,7 @@ of riding a mod wheel with one hand and playing with the other.
 **With ReaPack** (easiest, and it keeps it up to date): Extensions ->
 ReaPack -> Import repositories, paste
 `https://raw.githubusercontent.com/KallumS/AutoCC/main/index.xml`,
-then Browse packages, find AutoCC and Install. That link only works
-once this has been merged into the main branch.
+then Browse packages, find AutoCC and Install.
 
 **By hand:**
 
