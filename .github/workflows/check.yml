@@ -26,3 +26,6 @@ jobs:
       - name: The window
         run: |
           python3 tools/uicheck.py
+      - name: The MIDI it sends
+        run: |
+          python3 tools/midicheck.py
