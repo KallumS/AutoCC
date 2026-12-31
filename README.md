@@ -435,14 +435,18 @@ custom UI keeps working either way.
 
 ## Implementation notes
 
-* Notes are collected per block and the envelope is advanced **between** MIDI
-  events, so an event landing mid-block is timed to the sample. Generated CCs
+* The envelope is advanced **between** MIDI events, so an event landing mid-block is timed to the sample. Generated CCs
   carry correct sample offsets rather than being quantised to block boundaries.
 * On a note-on the starting CC value is emitted *before* the note-on is
   forwarded, so libraries that latch dynamics at note-on read the right value.
 * CCs are only transmitted when the rounded 0–127 value actually changes — no
-  redundant traffic.
-* Polyphony is tracked by held-note count. In *Legato* mode the arc starts on
+  redundant traffic. This is remembered for each channel, so the first note on a
+  new channel is preceded by every lane's value.
+* All input channels share one set of envelopes. In *Follow Note* the CCs go to
+  the channel of the latest note. For separate arcs, use one AutoCC per channel.
+* Clearing a lane, or changing its CC number or *CC Out*, sends the old
+  controller back to its floor.
+* Held notes are tracked by channel and pitch. In *Legato* mode the arc starts on
   the first note of a phrase and releases only when the last note (and the
   sustain pedal) is let go.
 * In *Legato* with *Gated*, a note that starts within 0.4 seconds of every key

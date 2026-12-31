@@ -147,11 +147,11 @@ may be wrong in `@init`.)
 | Region | Address | Size |
 |---|---|---|
 | Lane params (`s_en` … `s_rexp`, contiguous, `PARAM_LEN`=176) | 0 | 176 |
-| Runtime (`r_stage` … `r_preven`) | 176 | ~144 |
+| Runtime (`r_stage` … `l_rest`) | 176 | 176 |
 | Attack curves `ca_base` | 512 | 7 × 33 |
 | Release curves `cr_base` | 800 | 7 × 33 |
-| Note-held flags `notes_base` | 1200 | 128 |
-| MIDI event queue `ev_base` | 2048 | 2048 × 4 |
+| Note-held flags `notes_base` | 2048 | 16 × 128 |
+| Values sent, by channel and lane `sent_base` | 4096 | 16 × 16 |
 | Keyboard focus list `focus_base` (window only) | 10240 | 64 × 6 |
 | Undo staging `stage_base` | 16384 | 640 |
 | Undo stack `u_base` | 17408 | 32 × 640 |
@@ -241,10 +241,31 @@ within 0.00px of the drawn curve at full velocity, at Time Scale 50% and 250%.
 Below full velocity the dot sits under the curve by design — the curve is the
 nominal shape, the dot is the value actually being sent.
 
-Timing: `@block` collects MIDI into a queue, then advances the envelope
-*between* events so generated CCs get true sample offsets. The starting CC value
+Timing: `@block` advances the envelope to each event as it is received, so generated CCs get true sample offsets. The starting CC value
 is emitted **before** the note-on is forwarded, because libraries latch dynamics
-at note-on. CCs are only sent when the rounded 0–127 value changes.
+at note-on. CCs are only sent when the rounded 0–127 value is not the last one
+**that channel** had (`sent_base`), so a channel's first note is preceded by
+every live lane's value.
+
+**Edits meeting the running engine (1.7):** `sync_edits()`, at the start of each
+block, is the one place where a changed MIDI In, CC Out or CC number is taken
+up. The audio code works to `l_in`, `l_out` and `l_cc`, never to the sliders or
+`s_cc`, which the window can change mid-block. When a lane leaves a controller
+or a channel (Clear Lane, a new CC number, CC Out, mute), `rest_lane()` sends
+the old one its resting value on every channel it reached. The window only
+edits parameters; don't make it send or reset anything itself.
+
+**Letting go (1.7):** `keys_hold()` says whether a key or the pedal holds the
+line. `env_tick()` releases a Gated envelope that nothing holds, and a
+sustaining one in ADR, so a mode change can't strand it. `release_env()` skips
+lanes already falling, and only a key-up or a pedal-up that ended something
+sets `keyup_at`. Notes are held/not-held flags per channel, **not counts**: a
+doubled note-on with a single note-off would leave a count stuck above zero.
+
+**One envelope, many channels:** the lanes are shared. In Follow Note they go to
+the channel of the latest note, and a channel they move away from keeps its
+last value until its next note. Use one instance for each channel to give each
+its own arc.
 
 ### Palette
 A shared scheme carried over from another project. Constants live at the top of
@@ -337,7 +358,7 @@ and the slider. Muting queues a floor value flushed on the next `@block`
 32 steps, two ring buffers. A snapshot is preset selector + param block + both
 curve tables (639 words in a 640-word slot). Drags stage on mouse-down and commit
 on first movement, so one gesture is one step. Restoring pushes enables back out
-to sliders and resets `r_last` so CCs resend. History is per-instance and not
+to sliders and sets `r_force` so CCs resend. History is per-instance and not
 serialized. On top of that, `sliderchange(-1)` fires once on mouse-up so REAPER's
 own project undo also captures the edit.
 
@@ -430,6 +451,10 @@ its `docs/SHARED.md`.
   `setx`, brackets, memory regions, every slider reachable, no
   `want_all_kb`). **Look at the screenshots too** — the checks see rules, not
   taste.
+- **Check the MIDI after any change to the engine**: `python3 tools/midicheck.py`
+  (a second or so, same host) plays notes, pedals and edits through the real
+  `@block` and reads what comes out. Add a case that fails on the old code with
+  every fix. `tools/bite.py --midi` breaks the engine on purpose.
 
 ---
 

@@ -1,6 +1,6 @@
 desc:AutoCC - automatic MIDI CC curves for orchestral libraries
 author:AutoCC
-version:1.6
+version:1.7
 tags:MIDI processing controller orchestral expression
 about:
   AutoCC generates orchestral CC curves automatically from incoming MIDI notes.
@@ -62,18 +62,25 @@ r_t     = 192;
 r_val   = 208;
 r_start = 224;
 r_relst = 240;
-r_last  = 256;
+r_force = 256;    // send this lane's next value even if it has not changed
 r_vsc   = 272;
 r_pndoff = 288;   // lane was just switched off -> send its floor once
 r_preven = 304;   // enables as they were before an undo restore
+// What the audio code is working to. The window can change s_cc at any moment;
+// these change only at the start of a block (sync_edits), which is how it
+// knows there is an old controller to put back to rest.
+l_cc    = 320;    // the CC number each lane is sending to
+l_rest  = 336;    // that controller's resting value
 
 // ---- curve tables
 ca_base = 512;    // NSLOTS*CN = 231
 cr_base = 800;
 
-notes_base = 1200;   // 128 note-held flags
-ev_base    = 2048;   // MIDI event queue, 4 words each
-EV_MAX     = 2048;
+// Held, not counted: a doubled note-on with one note-off must not stick.
+notes_base = 2048;   // 16 channels x 128 note-held flags
+NOTES_LEN  = 2048;
+sent_base  = 4096;   // 16 channels x 16: the value a lane last sent there + 1, 0 = none
+SENT_LEN   = 256;
 
 // ---- undo / redo history
 // REAPER's own undo only covers slider values, not the @serialize blob where
@@ -446,7 +453,7 @@ function setslot(s, cc, fl, pk, su, atk, dcy, rel, vel, ae, re) (
   s_rexp[s]  = re;
   mkcurve(ca_base, s, ae);
   mkcurve(cr_base, s, re);
-  r_last[s]  = -1;
+  r_force[s] = 1;
 );
 
 // Built-in instrument presets only touch the four fixed lanes so that any
@@ -537,7 +544,7 @@ function snap_read(addr) local(i, want) (
     want      = s_en[i];
     s_en[i]   = r_preven[i];
     set_en(i, want);              // pushes the restored enable back to its slider
-    r_last[i] = -1;               // force a resend at the restored values
+    r_force[i] = 1;               // force a resend at the restored values
     i += 1;
   );
 );
@@ -636,31 +643,80 @@ function reset_runtime() local(i) (
     r_val[i]   = eff_fl(i);
     r_start[i] = eff_fl(i);
     r_relst[i] = eff_fl(i);
-    r_last[i]  = -1;
+    r_force[i] = 1;
     r_vsc[i]   = 1;
     r_pndoff[i] = 0;
     i += 1;
   );
   i = 0;
-  while (i < 128) ( notes_base[i] = 0; i += 1; );
+  while (i < NOTES_LEN) ( notes_base[i] = 0; i += 1; );
   note_cnt   = 0;
   pedal_down = 0;
   primed     = 0;
 );
 
-function send_cc(off, s, v) local(ch) (
-  ch = out_chan_sel > 0 ? out_chan_sel - 1 : last_chan;
-  midisend(off, 0xB0 | ch, s_cc[s], v);
-);
+function slot_live(s) ( s_en[s] && l_cc[s] >= 0 && l_cc[s] <= 127 );
 
-function emit(off, s, v) local(iv) (
+function out_ch() ( l_out > 0 ? l_out - 1 : last_chan );
+
+// Remembered per channel: a value one channel has had is news to another.
+function emit(off, s, v) local(iv, k, ch) (
   iv = clampv(floor(v + 0.5), 0, 127);
-  iv != r_last[s] ? ( r_last[s] = iv; send_cc(off, s, iv); );
+  ch = out_ch();
+  k  = sent_base + ch * 16 + s;
+  (r_force[s] || k[0] != iv + 1) ? (
+    r_force[s] = 0;
+    k[0] = iv + 1;
+    midisend(off, 0xB0 | ch, l_cc[s], iv);
+  );
 );
 
-function slot_live(s) ( s_en[s] && s_cc[s] >= 0 && s_cc[s] <= 127 );
+// Every live lane's value now, where the channel does not have it yet.
+function emit_all(off) local(i) (
+  i = 0;
+  while (i < NSLOTS) ( slot_live(i) ? emit(off, i, r_val[i]); i += 1; );
+);
+
+// Put a lane's controller back to rest on every channel it reached, except
+// `keep` (-1 for none), so no instrument is left parked at an old value. A
+// controller another live lane is also driving is left to that lane.
+function rest_lane(s, keep) local(ch, i, k, shared) (
+  i = 0; shared = 0;
+  while (i < NSLOTS) ( (i != s && slot_live(i) && l_cc[i] == l_cc[s]) ? shared = 1; i += 1; );
+  ch = 0;
+  while (ch < 16) (
+    k = sent_base + ch * 16 + s;
+    (ch != keep && k[0]) ? (
+      k[0] = 0;
+      shared ? 0 : midisend(0, 0xB0 | ch, l_cc[s], clampv(floor(l_rest[s] + 0.5), 0, 127));
+    );
+    ch += 1;
+  );
+);
+
+// A lane already falling is left alone, or each call would start its fall again.
+// force is set by panic; otherwise only Gated mode reacts to a key lift, since
+// One-shot and ADR are meant to finish the arc on their own.
+function release_env(force) local(i) (
+  (!force && env_mode != 0) ? 0 : (
+  i = 0;
+  while (i < NSLOTS) (
+    (r_stage[i] != 0 && r_stage[i] != 4) ? (
+      r_relst[i] = r_val[i];
+      r_stage[i] = 4;
+      r_t[i]     = 0;
+    );
+    i += 1;
+  );
+  );
+);
+
+function keys_hold() ( note_cnt > 0 || (pedal_hold && pedal_down) );
 
 function env_tick(dt, off) local(i, st, t, fl, pk, su, v, dur, done) (
+  // Gated with nothing holding it: the mode was changed, or Pedal turned off,
+  // after the key came up. No key-up is coming, so let go here.
+  keys_hold() ? 0 : release_env(0);
   i = 0;
   while (i < NSLOTS) (
     slot_live(i) ? (
@@ -694,6 +750,9 @@ function env_tick(dt, off) local(i, st, t, fl, pk, su, v, dur, done) (
           env_mode == 1 ? (
             dur = hold_ms * 0.001 * tscale;
             t >= dur ? ( t -= dur; r_relst[i] = su; st = 4; ) : ( v = su; done = 1; );
+          ) : env_mode == 2 ? (
+            // changed to ADR while sustaining, where no key-up will end it
+            r_relst[i] = su; st = 4; t = 0;
           ) : (
             v = su;
             done = 1;
@@ -737,7 +796,7 @@ function advance(target) local(n) (
   );
 );
 
-function start_env(vel, off) local(i, va) (
+function start_env(vel) local(i, va) (
   i = 0;
   while (i < NSLOTS) (
     r_start[i] = r_stage[i] == 0 ? eff_fl(i) : r_val[i];
@@ -746,7 +805,6 @@ function start_env(vel, off) local(i, va) (
     r_t[i]     = 0;
     va         = s_vel[i] * 0.01;
     r_vsc[i]   = 1 - va + va * (vel / 127);
-    (slot_live(i) && engine_on) ? emit(off, i, r_start[i]);
     i += 1;
   );
 );
@@ -767,22 +825,6 @@ function carry_env() local(i) (
   );
 );
 
-// force is set by panic; otherwise only Gated mode reacts to a key lift, since
-// One-shot and ADR are meant to finish the arc on their own.
-function release_env(force) local(i) (
-  (!force && env_mode != 0) ? 0 : (
-  i = 0;
-  while (i < NSLOTS) (
-    r_stage[i] != 0 ? (
-      r_relst[i] = r_val[i];
-      r_stage[i] = 4;
-      r_t[i]     = 0;
-    );
-    i += 1;
-  );
-  );
-);
-
 // True when nothing is sounding on any live lane.
 function env_idle() local(i, r) (
   i = 0; r = 1;
@@ -790,38 +832,105 @@ function env_idle() local(i, r) (
   r;
 );
 
+// True while a live lane is rising or held, rather than falling or at rest.
+function env_held() local(i, r) (
+  i = 0; r = 0;
+  while (i < NSLOTS) ( (slot_live(i) && r_stage[i] != 0 && r_stage[i] != 4) ? r = 1; i += 1; );
+  r;
+);
+
 function all_notes_off() local(i) (
   i = 0;
-  while (i < 128) ( notes_base[i] = 0; i += 1; );
+  while (i < NOTES_LEN) ( notes_base[i] = 0; i += 1; );
   note_cnt   = 0;
   pedal_down = 0;
   release_env(1);
 );
 
-function handle_event(off, m1, m2, m3) local(st, ch) (
+function handle_event(off, m1, m2, m3) local(st, ch, k, was) (
   st = m1 & 0xF0;
   ch = m1 & 0x0F;
-  (in_chan_sel == 0 || ch == in_chan_sel - 1) ? (
+  (l_in == 0 || ch == l_in - 1) ? (
+    k = notes_base + ch * 128 + m2;
     (st == 0x90 && m3 > 0) ? (
       last_chan = ch;
-      notes_base[m2] ? 0 : ( notes_base[m2] = 1; note_cnt += 1; );
+      k[0] ? 0 : ( k[0] = 1; note_cnt += 1; );
       (note_cnt == 1 || retrig_mode || env_idle()) ? (
         // Legato + Gated only: Retrigger asks for a swell on every note, and
         // One-Shot and ADR play through regardless of the keys.
         (note_cnt == 1 && !retrig_mode && env_mode == 0 && !env_idle() &&
-         (blk_pos + off - keyup_at) < RESTART_GAP * srate) ? carry_env() : start_env(m3, off);
+         (blk_pos + off - keyup_at) < RESTART_GAP * srate) ? carry_env() : start_env(m3);
       );
+      // before the note is passed on, whether or not it started an arc: it may
+      // be the first on a channel that has had none of these values
+      engine_on ? emit_all(off);
     ) : (st == 0x80 || (st == 0x90 && m3 == 0)) ? (
-      notes_base[m2] ? ( notes_base[m2] = 0; note_cnt = max(0, note_cnt - 1); );
-      note_cnt == 0 ? ( keyup_at = blk_pos + off; );
-      (note_cnt == 0 && !(pedal_hold && pedal_down)) ? release_env(0);
+      k[0] ? (
+        k[0] = 0;
+        note_cnt = max(0, note_cnt - 1);
+        note_cnt == 0 ? ( keyup_at = blk_pos + off; );
+        keys_hold() ? 0 : release_env(0);
+      );
     ) : st == 0xB0 ? (
       m2 == 64 ? (
-        pedal_down = m3 >= 64;
-        // with the pedal holding, the line ends when the pedal lifts
-        (!pedal_down && note_cnt == 0) ? ( keyup_at = blk_pos + off; release_env(0); );
+        // one bit for each channel's pedal
+        was = pedal_down;
+        pedal_down = (was | (1 << ch)) - (m3 >= 64 ? 0 : (1 << ch));
+        // With the pedal holding, the line ends when the pedal lifts. Only
+        // then: a pedal-up that ends nothing must not count as a key-up, or
+        // the next note is taken for a continuation and gets no swell.
+        (was && !keys_hold() && pedal_hold && env_held()) ? ( keyup_at = blk_pos + off; release_env(0); );
       );
       (m2 == 120 || m2 == 123) ? all_notes_off();
+    );
+  );
+);
+
+// Takes up what the window or automation changed since the last block: the one
+// place where a change of routing meets the running engine.
+function sync_edits() local(i, ch, n, v) (
+  // MIDI In: let go of what can no longer be heard, or its key-up never comes.
+  l_in != in_chan_sel ? (
+    l_in = in_chan_sel;
+    l_in > 0 ? (
+      ch = 0;
+      while (ch < 16) (
+        ch != l_in - 1 ? (
+          n = 0;
+          while (n < 128) (
+            i = notes_base + ch * 128 + n;
+            i[0] ? ( i[0] = 0; note_cnt = max(0, note_cnt - 1); );
+            n += 1;
+          );
+        );
+        ch += 1;
+      );
+      pedal_down = pedal_down & (1 << (l_in - 1));
+    );
+  );
+  // Read the floor first: clearing a lane changes its CC number before its
+  // floor, so an unchanged number means the floor just read was its own.
+  i = 0;
+  while (i < NSLOTS) (
+    v = eff_fl(i);
+    s_cc[i] == l_cc[i] ? ( l_rest[i] = v; );
+    i += 1;
+  );
+  // While bypassed nothing is sent, so these wait until the engine is back.
+  engine_on ? (
+    i = 0;
+    while (i < NSLOTS) (
+      s_cc[i] != l_cc[i] ? (
+        rest_lane(i, -1);
+        l_cc[i]   = s_cc[i];
+        l_rest[i] = eff_fl(i);
+      );
+      i += 1;
+    );
+    l_out != out_chan_sel ? (
+      l_out = out_chan_sel;
+      i = 0;
+      while (i < NSLOTS) ( rest_lane(i, out_ch()); i += 1; );
     );
   );
 );
@@ -831,7 +940,7 @@ function flush_off() local(i) (
   while (i < NSLOTS) (
     r_pndoff[i] ? (
       r_pndoff[i] = 0;
-      (s_cc[i] >= 0 && s_cc[i] <= 127) ? ( r_last[i] = -1; emit(0, i, eff_fl(i)); );
+      rest_lane(i, -1);
       r_stage[i] = 0;
       r_t[i]     = 0;
       r_val[i]   = eff_fl(i);
@@ -843,7 +952,8 @@ function flush_off() local(i) (
 function send_idle() local(i) (
   i = 0;
   while (i < NSLOTS) (
-    slot_live(i) ? ( r_last[i] = -1; emit(0, i, eff_fl(i)); );
+    rest_lane(i, slot_live(i) ? out_ch() : -1);
+    slot_live(i) ? ( r_force[i] = 1; emit(0, i, eff_fl(i)); );
     i += 1;
   );
 );
@@ -880,33 +990,15 @@ apply_sliders();
 
 @block
 
-!primed ? ( primed = 1; engine_on ? send_idle(); );
+sync_edits();
 engine_on ? flush_off();
+!primed ? ( primed = 1; engine_on ? send_idle(); );
 
-nev = 0;
+cur_pos = 0;
 while (midirecv(mo, m1, m2, m3)) (
-  nev < EV_MAX ? (
-    ev_base[nev * 4]     = mo;
-    ev_base[nev * 4 + 1] = m1;
-    ev_base[nev * 4 + 2] = m2;
-    ev_base[nev * 4 + 3] = m3;
-    nev += 1;
-  ) : (
-    pass_thru ? midisend(mo, m1, m2, m3);
-  );
-);
-
-cur_pos    = 0;
-ei = 0;
-while (ei < nev) (
-  mo = ev_base[ei * 4];
-  m1 = ev_base[ei * 4 + 1];
-  m2 = ev_base[ei * 4 + 2];
-  m3 = ev_base[ei * 4 + 3];
   advance(mo);
   handle_event(mo, m1, m2, m3);   // may emit the starting CC values at this offset
   pass_thru ? midisend(mo, m1, m2, m3);
-  ei += 1;
 );
 advance(samplesblock);
 blk_pos += samplesblock;
@@ -1644,7 +1736,7 @@ fy0 = y;
 
 cell(0, fcols, fw, fy0);
 field(10, cell_x, cell_y, fw, fh, "CC Number", s_cc[sel], -1, 127, 4, sel >= 4 ? 1 : 2, 1, 1) ?
-  ( commit_undo(); s_cc[sel] = fld_val; r_last[sel] = -1; mark_custom(); );
+  ( commit_undo(); s_cc[sel] = fld_val; mark_custom(); );
 hint("CC Number: the controller this lane sends. Fixed lanes keep theirs.");
 cell(1, fcols, fw, fy0);
 field(1, cell_x, cell_y, fw, fh, "Floor", s_floor[sel], 0, 127, 0, 1, 5, 1) ?
